@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reporte Tutoría Campus Virtual 2026</title>
+<style>
+  /* Self-contained: no external fonts or chart libraries — everything renders from system fonts + inline SVG/CSS so the dashboard never depends on network access. */
+  :root{
+    --bg: #0E1218;
+    --bg-alt: #10151D;
+    --panel: #161C26;
+    --panel-2: #1B222E;
+    --stroke: #262F3D;
+    --stroke-soft: #1E2734;
+    --text: #EAEFF6;
+    --text-dim: #9AA6B8;
+    --text-mute: #6A7688;
+    --amber: #F5A623;
+    --amber-soft: rgba(245,166,35,0.14);
+    --teal: #2FBFB0;
+    --teal-soft: rgba(47,191,176,0.14);
+    --blue: #4C8DFF;
+    --blue-soft: rgba(76,141,255,0.14);
+    --rose: #E4637A;
+    --violet: #8C7CF0;
+    --green: #6FCF97;
+    --radius: 14px;
+    --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-display: "Arial Narrow", "Helvetica Neue Condensed", "Roboto Condensed", "Segoe UI Semibold", var(--font-body);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(1100px 600px at 85% -10%, rgba(245,166,35,0.07), transparent 60%),
+      radial-gradient(900px 500px at 0% 0%, rgba(76,141,255,0.06), transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font-family: var(--font-body);
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  ::selection{ background: var(--amber-soft); color:var(--amber); }
+
+  .font-display{ font-family: var(--font-display); }
+
+  /* ===== Top bar ===== */
+  .topbar{
+    position:sticky; top:0; z-index:50;
+    background:rgba(14,18,24,0.86);
+    backdrop-filter: blur(14px);
+    border-bottom:1px solid var(--stroke-soft);
+  }
+  .topbar-inner{
+    max-width:1360px; margin:0 auto; padding:14px 32px;
+    display:flex; align-items:center; justify-content:space-between; gap:20px;
+  }
+  .brand{ display:flex; align-items:center; gap:12px; }
+  .brand-mark{
+    width:36px; height:36px; border-radius:9px;
+    background:linear-gradient(145deg, var(--amber), #C9791C);
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 4px 14px rgba(245,166,35,0.28);
+    flex-shrink:0;
+  }
+  .brand-mark svg{ width:19px; height:19px; }
+  .brand-text{ line-height:1.15; }
+  .brand-eyebrow{ font-size:10.5px; letter-spacing:.14em; color:var(--text-mute); text-transform:uppercase; font-weight:600; }
+  .brand-title{ font-family: var(--font-display); font-weight:700; font-size:19px; letter-spacing:.01em; }
+
+  .filter-group{ display:flex; align-items:center; gap:10px; }
+  .filter-label{ font-size:11px; color:var(--text-mute); text-transform:uppercase; letter-spacing:.1em; font-weight:600; margin-right:2px; }
+  select.periodo-select{
+    appearance:none; -webkit-appearance:none;
+    background:var(--panel-2) url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="10" height="6"><path d="M0 0l5 6 5-6z" fill="%239AA6B8"/></svg>') no-repeat right 13px center;
+    border:1px solid var(--stroke);
+    color:var(--text);
+    font-family: var(--font-body);
+    font-weight:600;
+    font-size:13.5px;
+    padding:9px 34px 9px 14px;
+    border-radius:9px;
+    cursor:pointer;
+    transition:border-color .15s ease;
+  }
+  select.periodo-select:hover{ border-color:var(--amber); }
+  select.periodo-select:focus-visible{ outline:2px solid var(--amber); outline-offset:2px; }
+
+  /* ===== Layout ===== */
+  .wrap{ max-width:1360px; margin:0 auto; padding:36px 32px 80px; }
+
+  .hero{
+    display:grid; grid-template-columns: 1.35fr 1fr; gap:28px;
+    margin-bottom:34px;
+  }
+  .hero-left h1{
+    font-family: var(--font-display);
+    font-weight:800;
+    font-size:44px;
+    line-height:1.02;
+    letter-spacing:.005em;
+    margin:0 0 14px;
+  }
+  .hero-left h1 .accent{ color:var(--amber); }
+  .hero-sub{ color:var(--text-dim); font-size:15px; line-height:1.6; max-width:520px; margin:0 0 22px; }
+  .hero-chips{ display:flex; flex-wrap:wrap; gap:8px; }
+  .chip{
+    font-size:12px; font-weight:600; padding:7px 12px; border-radius:100px;
+    border:1px solid var(--stroke); color:var(--text-dim);
+    display:flex; align-items:center; gap:6px;
+    background:var(--panel);
+  }
+  .chip .dot{ width:6px; height:6px; border-radius:50%; }
+
+  .hero-right{
+    background:var(--panel);
+    border:1px solid var(--stroke);
+    border-radius:var(--radius);
+    padding:26px 26px 22px;
+    position:relative;
+    overflow:hidden;
+    display:flex; flex-direction:column; justify-content:center;
+  }
+  .hero-right::before{
+    content:''; position:absolute; inset:0;
+    background:radial-gradient(340px 200px at 100% 0%, rgba(245,166,35,0.10), transparent 65%);
+    pointer-events:none;
+  }
+  .hero-stat-label{ font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--text-mute); font-weight:700; margin-bottom:6px; }
+  .hero-stat-value{
+    font-family: var(--font-display); font-weight:800; font-size:64px; line-height:1;
+    color:var(--text); letter-spacing:.01em;
+    font-variant-numeric: tabular-nums;
+  }
+  .hero-stat-value .unit{ font-size:22px; color:var(--text-mute); font-weight:600; margin-left:6px; }
+  .hero-stat-caption{ font-size:13px; color:var(--text-dim); margin-top:8px; }
+  .hero-mini-row{ display:flex; gap:22px; margin-top:20px; padding-top:18px; border-top:1px solid var(--stroke-soft); }
+  .hero-mini{ flex:1; }
+  .hero-mini-val{ font-family: var(--font-display); font-weight:700; font-size:22px; }
+  .hero-mini-lbl{ font-size:11px; color:var(--text-mute); margin-top:2px; }
+
+  /* ===== KPI grid ===== */
+  .kpi-grid{
+    display:grid; grid-template-columns: repeat(4, 1fr); gap:16px;
+    margin-bottom:30px;
+  }
+  .kpi-card{
+    background:var(--panel);
+    border:1px solid var(--stroke);
+    border-radius:var(--radius);
+    padding:18px 20px;
+    position:relative;
+    transition:transform .18s ease, border-color .18s ease;
+  }
+  .kpi-card:hover{ transform:translateY(-2px); border-color:#33404F; }
+  .kpi-top{ display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:14px; }
+  .kpi-icon{
+    width:34px; height:34px; border-radius:9px;
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+  }
+  .kpi-icon svg{ width:17px; height:17px; }
+  .kpi-trend{ font-size:11px; font-weight:700; padding:3px 8px; border-radius:100px; }
+  .kpi-label{ font-size:12px; color:var(--text-dim); font-weight:500; margin-bottom:5px; }
+  .kpi-value{ font-family: var(--font-display); font-weight:800; font-size:30px; line-height:1; font-variant-numeric: tabular-nums; }
+  .kpi-sub{ font-size:11.5px; color:var(--text-mute); margin-top:6px; }
+
+  /* ===== Section headers ===== */
+  .section-head{ display:flex; align-items:baseline; justify-content:space-between; margin:38px 0 16px; }
+  .section-title{ font-family: var(--font-display); font-weight:700; font-size:22px; display:flex; align-items:center; gap:10px; }
+  .section-title .idx{ color:var(--amber); font-variant-numeric: tabular-nums; font-size:16px; }
+  .section-note{ font-size:12.5px; color:var(--text-mute); }
+
+  /* ===== Panels/cards ===== */
+  .panel{
+    background:var(--panel);
+    border:1px solid var(--stroke);
+    border-radius:var(--radius);
+    padding:22px 24px 18px;
+  }
+  .panel-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:4px; }
+  .panel-title{ font-size:14px; font-weight:700; }
+  .panel-caption{ font-size:12px; color:var(--text-mute); margin-bottom:14px; }
+
+  .grid-2{ display:grid; grid-template-columns: 1.6fr 1fr; gap:18px; }
+  .grid-3{ display:grid; grid-template-columns: repeat(3, 1fr); gap:18px; }
+  .grid-2b{ display:grid; grid-template-columns: 1fr 1fr; gap:18px; }
+
+  .chart-box{ position:relative; }
+
+  /* Donut center label */
+  .donut-wrap{ position:relative; height:230px; }
+  .donut-center{
+    position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+    text-align:center; pointer-events:none;
+  }
+  .donut-center-val{ font-family: var(--font-display); font-weight:800; font-size:30px; line-height:1; }
+  .donut-center-lbl{ font-size:10.5px; color:var(--text-mute); margin-top:3px; text-transform:uppercase; letter-spacing:.06em; }
+
+  .legend-row{ display:flex; flex-direction:column; gap:10px; margin-top:16px; }
+  .legend-item{ display:flex; align-items:center; justify-content:space-between; font-size:13px; }
+  .legend-left{ display:flex; align-items:center; gap:8px; color:var(--text-dim); }
+  .legend-sw{ width:9px; height:9px; border-radius:3px; flex-shrink:0; }
+  .legend-val{ font-weight:700; font-variant-numeric: tabular-nums; }
+  .legend-pct{ color:var(--text-mute); font-size:11.5px; margin-left:6px; font-weight:500; }
+
+  /* Gauge (signature element) */
+  .gauge-card{ display:flex; flex-direction:column; align-items:center; }
+  .gauge-wrap{ position:relative; width:210px; height:130px; margin-top:6px; }
+  .gauge-readout{ position:absolute; bottom:0; left:50%; transform:translateX(-50%); text-align:center; }
+  .gauge-val{ font-family: var(--font-display); font-weight:800; font-size:34px; line-height:1; color:var(--amber); }
+  .gauge-lbl{ font-size:10.5px; color:var(--text-mute); text-transform:uppercase; letter-spacing:.06em; margin-top:2px; }
+  .gauge-ticks{ display:flex; justify-content:space-between; width:190px; margin-top:2px; font-size:10px; color:var(--text-mute); }
+
+  svg.chart-svg{ display:block; }
+
+  /* Insights sidebar */
+  .insights-list{ display:flex; flex-direction:column; gap:14px; }
+  .insight-item{
+    display:flex; gap:12px; padding:14px; border-radius:11px;
+    background:var(--panel-2); border:1px solid var(--stroke-soft);
+  }
+  .insight-num{
+    font-family: var(--font-display); font-weight:800; font-size:15px;
+    width:26px; height:26px; border-radius:7px; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    background:var(--amber-soft); color:var(--amber);
+  }
+  .insight-txt{ font-size:13px; line-height:1.55; color:var(--text-dim); }
+  .insight-txt b{ color:var(--text); font-weight:700; }
+
+  /* Table */
+  table.data-table{ width:100%; border-collapse:collapse; font-size:13px; }
+  table.data-table thead th{
+    text-align:left; font-size:10.5px; text-transform:uppercase; letter-spacing:.08em;
+    color:var(--text-mute); font-weight:700; padding:0 10px 10px; border-bottom:1px solid var(--stroke);
+  }
+  table.data-table thead th.num{ text-align:right; }
+  table.data-table tbody td{ padding:10px 10px; border-bottom:1px solid var(--stroke-soft); color:var(--text-dim); }
+  table.data-table tbody td.num{ text-align:right; font-variant-numeric: tabular-nums; font-weight:700; color:var(--text); }
+  table.data-table tbody tr:last-child td{ border-bottom:none; }
+  table.data-table tbody tr:hover td{ color:var(--text); }
+  .rank-badge{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:20px; height:20px; border-radius:6px; font-size:11px; font-weight:800;
+    background:var(--panel-2); color:var(--text-mute); margin-right:8px;
+  }
+  .rank-badge.top{ background:var(--amber-soft); color:var(--amber); }
+  .bar-track{ height:5px; border-radius:3px; background:var(--stroke-soft); margin-top:6px; overflow:hidden; }
+  .bar-fill{ height:100%; border-radius:3px; background:linear-gradient(90deg, var(--amber), #C9791C); }
+
+  /* Footer */
+  .footer{ margin-top:50px; padding-top:22px; border-top:1px solid var(--stroke-soft); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+  .footer-txt{ font-size:12px; color:var(--text-mute); }
+  .footer-badge{ display:flex; align-items:center; gap:8px; font-size:12px; color:var(--text-mute); }
+  .live-dot{ width:7px; height:7px; border-radius:50%; background:var(--green); box-shadow:0 0 0 3px rgba(111,207,151,0.16); }
+
+  @media (max-width: 980px){
+    .hero{ grid-template-columns:1fr; }
+    .kpi-grid{ grid-template-columns: repeat(2,1fr); }
+    .grid-2, .grid-2b, .grid-3{ grid-template-columns: 1fr; }
+    .topbar-inner{ flex-direction:column; align-items:flex-start; gap:12px; }
+    .hero-left h1{ font-size:32px; }
+  }
+
+  .fade-in{ animation: fadeIn .5s ease both; }
+  @keyframes fadeIn{ from{ opacity:0; transform:translateY(6px);} to{ opacity:1; transform:translateY(0);} }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 19V9.5L12 4l8 5.5V19H14v-6h-4v6H4z" stroke="#0E1218" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="brand-text">
+        <div class="brand-eyebrow">Dirección de Tutoría · Analítica Académica</div>
+        <div class="brand-title">Campus Virtual</div>
+      </div>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Periodo</span>
+      <select id="periodoSelect" class="periodo-select" onchange="onPeriodoChange(this.value)">
+        <option value="ALL">Todos los periodos</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-left fade-in">
+      <h1>Reporte Tutoría<br><span class="accent">Campus Virtual</span> 2026</h1>
+      <p class="hero-sub">Panorama integral de la población estudiantil: distribución geográfica, oferta formativa, perfil demográfico,  base para decisiones de tutoría y acompañamiento académico.</p>
+      <div class="hero-chips" id="heroChips"></div>
+    </div>
+    <div class="hero-right fade-in">
+      <div class="hero-stat-label">Total de alumnos matriculados</div>
+      <div class="hero-stat-value"><span id="heroTotal">0</span></div>
+      <div class="hero-stat-caption" id="heroCaption">Un ID de alumno = una persona única</div>
+      <div class="hero-mini-row">
+        <div class="hero-mini">
+          <div class="hero-mini-val" id="miniZonales">–</div>
+          <div class="hero-mini-lbl">Zonales activas</div>
+        </div>
+        <div class="hero-mini">
+          <div class="hero-mini-val" id="miniCampus">–</div>
+          <div class="hero-mini-lbl">Campus / sedes</div>
+        </div>
+        <div class="hero-mini">
+          <div class="hero-mini-val" id="miniCarreras">–</div>
+          <div class="hero-mini-lbl">Carreras activas</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KPI STRIP -->
+  <div class="kpi-grid" id="kpiGrid"></div>
+
+  <!-- SECTION 1: Geografía y oferta -->
+  <div class="section-head">
+    <div class="section-title"><span class="idx">01</span> Distribución geográfica y oferta formativa</div>
+    <div class="section-note">Ordenado de mayor a menor volumen de alumnos</div>
+  </div>
+  <div class="grid-2">
+    <div class="panel">
+      <div class="panel-head"><div class="panel-title">Alumnos por Zonal</div></div>
+      <div class="panel-caption" id="zonalCaption">—</div>
+      <div class="chart-box" id="chartZonal"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><div class="panel-title">Programa formativo</div></div>
+      <div class="panel-caption">Participación sobre el total de matriculados</div>
+      <div class="donut-wrap"><div id="chartPrograma" class="chart-box" style="height:100%;"></div>
+        <div class="donut-center"><div class="donut-center-val" id="programaCenterVal">–</div><div class="donut-center-lbl">Programas</div></div>
+      </div>
+      <div class="legend-row" id="programaLegend"></div>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-top:18px;">
+    <div class="panel">
+      <div class="panel-head"><div class="panel-title">Top 10 Carreras con mayor demanda</div></div>
+      <div class="panel-caption" id="carreraCaption">—</div>
+      <table class="data-table">
+        <thead><tr><th>Carrera</th><th class="num">Alumnos</th><th class="num">% del total</th></tr></thead>
+        <tbody id="carreraTableBody"></tbody>
+      </table>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><div class="panel-title">Top campus / sedes</div></div>
+      <div class="panel-caption" id="campusCaption">—</div>
+      <div class="chart-box" id="chartCampus"></div>
+    </div>
+  </div>
+
+  <!-- SECTION 2: CIS -->
+  <div class="section-head">
+    <div class="section-title"><span class="idx">02</span> Adopción del Campus Integral SENATI (CIS)</div>
+    <div class="section-note">¿El alumno está matriculado en CIS?</div>
+  </div>
+  <div class="grid-3">
+    <div class="panel gauge-card">
+      <div class="panel-head" style="width:100%;"><div class="panel-title">Tasa de matrícula en CIS</div></div>
+      <div class="panel-caption" style="width:100%;">Medidor de adopción sobre el total de alumnos</div>
+      <div class="gauge-wrap"><div id="chartGauge" class="chart-box" style="height:100%;"></div>
+        <div class="gauge-readout"><div class="gauge-val" id="gaugeVal">–</div><div class="gauge-lbl">Matriculados en CIS</div></div>
+      </div>
+      <div class="gauge-ticks"><span>0%</span><span>50%</span><span>100%</span></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><div class="panel-title">SI vs. NO matriculado</div></div>
+      <div class="panel-caption">Valores absolutos y porcentaje</div>
+      <div class="donut-wrap"><div id="chartCIS" class="chart-box" style="height:100%;"></div>
+        <div class="donut-center"><div class="donut-center-val" id="cisCenterVal">–</div><div class="donut-center-lbl">Total alumnos</div></div>
+      </div>
+      <div class="legend-row" id="cisLegend"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-title" style="margin-bottom:14px;">Lectura ejecutiva</div>
+      <div class="insights-list" id="cisInsights"></div>
+    </div>
+  </div>
+
+  <!-- SECTION 3: Demografía -->
+  <div class="section-head">
+    <div class="section-title"><span class="idx">03</span> Perfil demográfico del estudiante</div>
+    <div class="section-note">Sexo y rangos de edad</div>
+  </div>
+  <div class="grid-2b">
+    <div class="panel">
+      <div class="panel-head"><div class="panel-title">Distribución por sexo</div></div>
+      <div class="panel-caption">Composición del público objetivo</div>
+      <div class="donut-wrap"><div id="chartSexo" class="chart-box" style="height:100%;"></div>
+        <div class="donut-center"><div class="donut-center-val" id="sexoCenterVal">–</div><div class="donut-center-lbl">Alumnos</div></div>
+      </div>
+      <div class="legend-row" id="sexoLegend"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><div class="panel-title">Rangos de edad</div></div>
+      <div class="panel-caption" id="edadCaption">—</div>
+      <div class="chart-box" id="chartEdad"></div>
+      <div class="legend-row" style="flex-direction:row; gap:22px; margin-top:16px; justify-content:space-between;">
+        <div><div class="hero-mini-val" id="edadProm" style="font-size:20px;">–</div><div class="hero-mini-lbl">Edad promedio</div></div>
+        <div><div class="hero-mini-val" id="edadMediana" style="font-size:20px;">–</div><div class="hero-mini-lbl">Mediana</div></div>
+        <div><div class="hero-mini-val" id="edadRango" style="font-size:20px;">–</div><div class="hero-mini-lbl">Rango observado</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 4: Insights -->
+  <div class="section-head">
+    <div class="section-title"><span class="idx">04</span> Insights ejecutivos</div>
+    <div class="section-note">Lecturas accionables para tutoría y planificación</div>
+  </div>
+  <div class="grid-2">
+    <div class="panel">
+      <div class="panel-title" style="margin-bottom:14px;">Hallazgos principales</div>
+      <div class="insights-list" id="mainInsights"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-title" style="margin-bottom:4px;">Condición de pago y situación académica</div>
+      <div class="panel-caption">Datos complementarios de valor para tutoría</div>
+      <div id="extraStats"></div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="footer-txt">Fuente: base de matrícula Campus Virtual · Cada ID_ALUMNO / correo corresponde a una persona única.</div>
+    <div class="footer-badge"><span class="live-dot"></span> Reporte tutoría 2026 · Generado el 27 ago 2026</div>
+  </div>
+
+</div>
+
+<script>
+
+const DATA = {"ALL": {"total": 94089, "zonal_labels": ["Lima-Callao", "Arequipa-Puno", "Piura-Tumbes", "Junin-Pasco-Huancavelica", "Ica-Ayacucho", "Ucayali-Huánuco", "Lambayeque", "Cusco-Apurimac-Madre De Dios", "Ancash", "Cajamarca-Amazonas-San Martín", "La Libertad", "Virtual", "Moquegua-Tacna", "Loreto"], "zonal_values": [28895, 11165, 9405, 7001, 5770, 4488, 4349, 4158, 4146, 3830, 3742, 2883, 2496, 1761], "campus_labels": ["CFP AREQUIPA", "CFP CHICLAYO", "IND-UFP MECANICA AUTOMOTRIZ", "CFP PIURA", "CFP HUANCAYO", "CFP TRUJILLO", "IND-UFP ELECTROTECNIA", "CAMPUS VIRTUAL", "CFP CHIMBOTE", "IND-UFP ADMINISTRAD INDUSTRIA.", "IND-ETI", "CFP VILLA EL SALVADOR"], "campus_values": [7444, 4349, 3682, 3551, 3416, 3210, 3209, 2883, 2880, 2843, 2778, 2733], "programa_labels": ["APRENDIZAJE DUAL", "CARRERAS PARA PERSONAS QUE TRABAJAN", "TÉCNICOS EN INGENIERÍA"], "programa_values": [92464, 1529, 96], "carrera_labels": ["Mecánico Automotriz (DUAL)", "Electricidad Industrial", "Mecatrónica Automotriz", "Administrac Empresas (DUAL)", "Ing SW Intelig Artif (DUAL)", "Administración Industrial(DUAL", "Diseño Gráfico Digital", "Seguridad Ind y Prev de Riesgo", "Mec. de Mantenimiento (DUAL)", "Administ de Negocios Internac"], "carrera_values": [12359, 9819, 8933, 7881, 6489, 4273, 3931, 3783, 3682, 2452], "cis_si": 7414, "cis_no": 86675, "cis_si_pct": 7.9, "cis_no_pct": 92.1, "sexo_m": 73292, "sexo_f": 20797, "sexo_m_pct": 77.9, "sexo_f_pct": 22.1, "edad_labels": ["≤17", "18-20", "21-23", "24-26", "27-30", "31-40", "41+"], "edad_values": [10673, 50794, 18211, 7051, 3804, 2753, 803], "edad_prom": 20.7, "edad_mediana": 19, "edad_min": 10, "edad_max": 76, "condpago_labels": ["Becado", "Pagante", "Patrocinado", "Patrocinado/Becado"], "condpago_values": [82240, 8737, 3066, 46], "tipoalu_labels": ["Regular", "Promovido con curso a cargo", "Ingreso", "Repitente", "Reingreso", "Cambio de carrera", "Traslado", "Segunda ocupación", "No declarado"], "tipoalu_values": [62108, 12288, 9705, 4658, 3793, 1140, 369, 26, 2], "top_zonal_name": "Lima-Callao", "top_zonal_val": 28895, "top_zonal_pct": 30.7, "top_carrera_name": "Mecánico Automotriz (DUAL)", "top_carrera_val": 12359, "top_carrera_pct": 13.1, "top_campus_name": "CFP AREQUIPA", "top_campus_val": 7444, "n_campus": 67, "n_carrera": 131, "n_zonal": 14, "jovenes_18_23_pct": 73.3, "hasta23_pct": 84.7}, "202620": {"total": 92560, "zonal_labels": ["Lima-Callao", "Arequipa-Puno", "Piura-Tumbes", "Junin-Pasco-Huancavelica", "Ica-Ayacucho", "Ucayali-Huánuco", "Lambayeque", "Cusco-Apurimac-Madre De Dios", "Ancash", "Cajamarca-Amazonas-San Martín", "La Libertad", "Moquegua-Tacna", "Virtual", "Loreto"], "zonal_values": [28274, 11046, 9381, 6995, 5768, 4488, 4347, 4149, 4146, 3828, 3675, 2496, 2206, 1761], "campus_labels": ["CFP AREQUIPA", "CFP CHICLAYO", "IND-UFP MECANICA AUTOMOTRIZ", "CFP PIURA", "CFP HUANCAYO", "CFP TRUJILLO", "IND-UFP ELECTROTECNIA", "CFP CHIMBOTE", "IND-UFP ADMINISTRAD INDUSTRIA.", "IND-ETI", "CFP VILLA EL SALVADOR", "CFP PUCALLPA"], "campus_values": [7328, 4347, 3643, 3528, 3410, 3161, 3111, 2880, 2843, 2762, 2672, 2644], "programa_labels": ["APRENDIZAJE DUAL", "TÉCNICOS EN INGENIERÍA"], "programa_values": [92464, 96], "carrera_labels": ["Mecánico Automotriz (DUAL)", "Electricidad Industrial", "Mecatrónica Automotriz", "Administrac Empresas (DUAL)", "Ing SW Intelig Artif (DUAL)", "Administración Industrial(DUAL", "Diseño Gráfico Digital", "Seguridad Ind y Prev de Riesgo", "Mec. de Mantenimiento (DUAL)", "Administ de Negocios Internac"], "carrera_values": [12358, 9819, 8932, 7881, 6489, 4273, 3931, 3783, 3682, 2452], "cis_si": 7410, "cis_no": 85150, "cis_si_pct": 8.0, "cis_no_pct": 92.0, "sexo_m": 72071, "sexo_f": 20489, "sexo_m_pct": 77.9, "sexo_f_pct": 22.1, "edad_labels": ["≤17", "18-20", "21-23", "24-26", "27-30", "31-40", "41+"], "edad_values": [10660, 50627, 18010, 6903, 3543, 2301, 516], "edad_prom": 20.6, "edad_mediana": 19, "edad_min": 10, "edad_max": 76, "condpago_labels": ["Becado", "Pagante", "Patrocinado", "Patrocinado/Becado"], "condpago_values": [82222, 7958, 2334, 46], "tipoalu_labels": ["Regular", "Promovido con curso a cargo", "Ingreso", "Repitente", "Reingreso", "Cambio de carrera", "Traslado", "Segunda ocupación", "No declarado"], "tipoalu_values": [61269, 12272, 9060, 4652, 3788, 1128, 363, 26, 2], "top_zonal_name": "Lima-Callao", "top_zonal_val": 28274, "top_zonal_pct": 30.5, "top_carrera_name": "Mecánico Automotriz (DUAL)", "top_carrera_val": 12358, "top_carrera_pct": 13.4, "top_campus_name": "CFP AREQUIPA", "top_campus_val": 7328, "n_campus": 67, "n_carrera": 103, "n_zonal": 14, "jovenes_18_23_pct": 74.2, "hasta23_pct": 85.7}, "202632": {"total": 1529, "zonal_labels": ["Virtual", "Lima-Callao", "Arequipa-Puno", "La Libertad", "Piura-Tumbes", "Cusco-Apurimac-Madre De Dios", "Junin-Pasco-Huancavelica", "Cajamarca-Amazonas-San Martín", "Ica-Ayacucho", "Lambayeque"], "zonal_values": [677, 621, 119, 67, 24, 9, 6, 2, 2, 2], "campus_labels": ["CAMPUS VIRTUAL", "CENTRO DE ESTUDIOS GENERALES", "CFP AREQUIPA", "IND-UFP ELECTROTECNIA", "CFP VILLA EL SALVADOR", "CFP TRUJILLO", "IND-UFP MEC. DE MANTENIMIENTO", "CFP LUIS CÁCERES GRAZIANI", "IND-UFP MECANICA AUTOMOTRIZ", "CFP CALLAO - VENTANILLA", "CFP PIURA", "CFP SURQUILLO"], "campus_values": [677, 249, 116, 98, 61, 49, 43, 41, 39, 25, 23, 22], "programa_labels": ["CARRERAS PARA PERSONAS QUE TRABAJAN"], "programa_values": [1529], "carrera_labels": ["Electricidad Industrial (CPT)", "Admin. Industrial - CPT (REM)", "Admin de Empresas - CPT (REM)", "Administ Logística - CPT (REM)", "Mecánico de Mantenimient (CPT)", "Administ. Industrial (CPT)", "Ing. Softw. con IA - CPT (REM)", "Mecatrónica Automotriz (CPT)", "Mecánico Automotriz (CPT)", "Administ. de Empresas (CPT)"], "carrera_values": [289, 122, 91, 89, 88, 74, 71, 66, 53, 46], "cis_si": 4, "cis_no": 1525, "cis_si_pct": 0.3, "cis_no_pct": 99.7, "sexo_m": 1221, "sexo_f": 308, "sexo_m_pct": 79.9, "sexo_f_pct": 20.1, "edad_labels": ["≤17", "18-20", "21-23", "24-26", "27-30", "31-40", "41+"], "edad_values": [13, 167, 201, 148, 261, 452, 287], "edad_prom": 31.6, "edad_mediana": 30, "edad_min": 16, "edad_max": 69, "condpago_labels": ["Pagante", "Patrocinado", "Becado"], "condpago_values": [779, 732, 18], "tipoalu_labels": ["Regular", "Ingreso", "Promovido con curso a cargo", "Cambio de carrera", "Repitente", "Traslado", "Reingreso"], "tipoalu_values": [839, 645, 16, 12, 6, 6, 5], "top_zonal_name": "Virtual", "top_zonal_val": 677, "top_zonal_pct": 44.3, "top_carrera_name": "Electricidad Industrial (CPT)", "top_carrera_val": 289, "top_carrera_pct": 18.9, "top_campus_name": "CAMPUS VIRTUAL", "top_campus_val": 677, "n_campus": 25, "n_carrera": 33, "n_zonal": 10, "jovenes_18_23_pct": 24.1, "hasta23_pct": 24.9}};
+
+const PALETTE = ['#F5A623','#2FBFB0','#4C8DFF','#8C7CF0','#E4637A','#6FCF97','#F2C94C','#56CCF2','#BB86FC','#FF8A65','#4DD0E1','#A5D6A7'];
+const fmt = n => n.toLocaleString('es-PE');
+const fmtPct = n => n.toLocaleString('es-PE', {minimumFractionDigits:1, maximumFractionDigits:1}) + '%';
+
+function animateNumber(el, target, duration=900){
+  const start = 0; const t0 = performance.now();
+  function step(t){
+    const p = Math.min(1,(t-t0)/duration);
+    const eased = 1 - Math.pow(1-p, 3);
+    el.textContent = fmt(Math.round(start + (target-start)*eased));
+    if(p<1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+function periodoLabel(p){
+  if(p==='ALL') return 'Todos los periodos';
+  return 'Periodo ' + p;
+}
+
+function titleCase(s){
+  return s.toLowerCase().replace(/(^|\s)\S/g, c => c.toUpperCase());
+}
+
+/* ---------- Pure SVG/CSS chart builders (no external libraries) ---------- */
+
+// Horizontal bar list: labels + values rendered as text-left / bar / value-right rows
+function hbarListHTML(labels, values, opts={}){
+  const max = Math.max(...values);
+  const colorFn = opts.colorFn || (()=> 'var(--amber)');
+  const total = opts.total;
+  return `<div style="display:flex;flex-direction:column;gap:${opts.gap||12}px;">` +
+    labels.map((l,i)=>{
+      const v = values[i];
+      const pctOfMax = (100*v/max).toFixed(1);
+      const pctOfTotal = total ? (100*v/total).toFixed(1)+'%' : '';
+      return `
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;margin-bottom:5px;">
+            <span style="color:var(--text-dim);${opts.truncate? 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px;':''}">${l}</span>
+            <span style="font-weight:700;color:var(--text);flex-shrink:0;margin-left:10px;">${fmt(v)}${pctOfTotal? ' <span style=\"color:var(--text-mute);font-weight:500;font-size:11px;\">('+pctOfTotal+')</span>':''}</span>
+          </div>
+          <div class="bar-track" style="height:${opts.thickness||9}px;border-radius:5px;">
+            <div class="bar-fill" style="width:${pctOfMax}%;height:100%;border-radius:5px;background:${colorFn(i)};"></div>
+          </div>
+        </div>`;
+    }).join('') + `</div>`;
+}
+
+// Donut chart via stacked SVG circle segments (stroke-dasharray)
+function donutSVG(segments, size=180, strokeWidth=24){
+  const r = (size - strokeWidth)/2;
+  const c = 2*Math.PI*r;
+  const total = segments.reduce((a,s)=>a+s.value,0) || 1;
+  let cum = 0;
+  const circles = segments.map(s=>{
+    const frac = s.value/total;
+    const len = Math.max(frac*c - 1.5, 0); // small gap between segments
+    const dashoffset = -cum;
+    cum += frac*c;
+    return `<circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${s.color}"
+      stroke-width="${strokeWidth}" stroke-linecap="round"
+      stroke-dasharray="${len} ${c-len}" stroke-dashoffset="${dashoffset}"/>`;
+  }).join('');
+  return `<svg class="chart-svg" viewBox="0 0 ${size} ${size}" width="100%" height="100%"
+    style="transform:rotate(-90deg); overflow:visible;">
+    <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="#20293580" stroke-width="${strokeWidth}"/>
+    ${circles}
+  </svg>`;
+}
+
+// Semi-circle gauge via a single arc path with dasharray percentage
+function gaugeSVG(pct, size=210){
+  const w = size, h = size*0.62;
+  const cx = w/2, cy = h - 4, r = w/2 - 18;
+  const circumference = Math.PI * r; // half circle length
+  const filled = Math.max(0, Math.min(100, pct)) / 100 * circumference;
+  const x1 = cx - r, y1 = cy, x2 = cx + r, y2 = cy;
+  const path = `M ${x1} ${y1} A ${r} ${r} 0 0 1 ${x2} ${y2}`;
+  return `<svg class="chart-svg" viewBox="0 0 ${w} ${h+6}" width="100%" height="100%">
+    <path d="${path}" fill="none" stroke="#202935" stroke-width="18" stroke-linecap="round"/>
+    <path d="${path}" fill="none" stroke="url(#gaugeGrad)" stroke-width="18" stroke-linecap="round"
+      stroke-dasharray="${filled} ${circumference}"/>
+    <defs>
+      <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#C9791C"/>
+        <stop offset="100%" stop-color="#F5A623"/>
+      </linearGradient>
+    </defs>
+  </svg>`;
+}
+
+// Vertical bar chart (for age ranges)
+function vbarChartHTML(labels, values, opts={}){
+  const max = Math.max(...values);
+  const total = opts.total;
+  return `<div style="display:flex;align-items:flex-end;gap:${opts.gap||14}px;height:${opts.height||190}px;padding-top:20px;">` +
+    labels.map((l,i)=>{
+      const v = values[i];
+      const hpct = Math.max(4, (100*v/max));
+      const pctOfTotal = total ? (100*v/total).toFixed(1)+'%' : '';
+      return `
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;">
+          <div style="font-size:11px;font-weight:700;color:var(--text);margin-bottom:6px;">${fmt(v)}</div>
+          <div style="width:100%;max-width:40px;height:${hpct}%;border-radius:6px 6px 3px 3px;
+            background:linear-gradient(180deg, #3FD6C5, #1E8F84);"></div>
+          <div style="font-size:11px;color:var(--text-mute);margin-top:8px;font-weight:600;">${l}</div>
+          <div style="font-size:10px;color:var(--text-mute);">${pctOfTotal}</div>
+        </div>`;
+    }).join('') + `</div>`;
+}
+
+/* ---------- Main render ---------- */
+
+function render(periodo){
+  const d = DATA[periodo];
+
+  // Hero
+  animateNumber(document.getElementById('heroTotal'), d.total);
+  document.getElementById('heroCaption').textContent = periodo==='ALL'
+    ? 'Consolidado de todos los periodos registrados · Un ID de alumno = una persona única'
+    : 'Filtrado por ' + periodoLabel(periodo) + ' · Un ID de alumno = una persona única';
+  document.getElementById('miniZonales').textContent = d.n_zonal;
+  document.getElementById('miniCampus').textContent = d.n_campus;
+  document.getElementById('miniCarreras').textContent = d.n_carrera;
+
+  // Hero chips
+  const chips = [
+    {c:'var(--amber)', t: d.top_zonal_name + ' lidera con ' + fmtPct(d.top_zonal_pct)},
+    {c:'var(--teal)', t: fmtPct(d.jovenes_18_23_pct) + ' tiene entre 18 y 23 años'},
+    {c:'var(--blue)', t: fmtPct(d.cis_si_pct) + ' matriculado en CIS'},
+  ];
+  document.getElementById('heroChips').innerHTML = chips.map(c=>`<div class="chip"><span class="dot" style="background:${c.c}"></span>${c.t}</div>`).join('');
+
+  // KPI cards
+  const kpis = [
+    { label:'Total de alumnos', value: fmt(d.total), sub: periodoLabel(periodo), bg:'var(--amber-soft)',
+      icon:`<svg viewBox="0 0 24 24" fill="none"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke="#F5A623" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>` },
+    { label:'Matriculados en CIS', value: fmt(d.cis_si), sub: fmtPct(d.cis_si_pct)+' del total · '+fmt(d.cis_no)+' sin matricular', bg:'var(--teal-soft)',
+      icon:`<svg viewBox="0 0 24 24" fill="none"><path d="M9 12l2 2 4-4M12 2l8 4v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10V6l8-4Z" stroke="#2FBFB0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>` },
+    { label:'Edad promedio', value: d.edad_prom.toLocaleString('es-PE',{minimumFractionDigits:1}) + ' años', sub: 'Mediana '+d.edad_mediana+' años · rango '+d.edad_min+'–'+d.edad_max, bg:'var(--blue-soft)',
+      icon:`<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#4C8DFF" stroke-width="1.8"/><path d="M12 7v5l3.5 2" stroke="#4C8DFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>` },
+    { label:'Composición por sexo', value: fmtPct(d.sexo_m_pct)+' M', sub: fmtPct(d.sexo_f_pct)+' F · '+fmt(d.sexo_m)+' / '+fmt(d.sexo_f), bg:'rgba(228,99,122,0.14)',
+      icon:`<svg viewBox="0 0 24 24" fill="none"><circle cx="10" cy="8" r="4" stroke="#E4637A" stroke-width="1.8"/><path d="M10 12v9M6.5 18h7M17 3v7M14 6.5h6" stroke="#E4637A" stroke-width="1.8" stroke-linecap="round"/></svg>` },
+  ];
+  document.getElementById('kpiGrid').innerHTML = kpis.map(k=>`
+    <div class="kpi-card">
+      <div class="kpi-top">
+        <div class="kpi-icon" style="background:${k.bg}">${k.icon}</div>
+      </div>
+      <div class="kpi-label">${k.label}</div>
+      <div class="kpi-value">${k.value}</div>
+      <div class="kpi-sub">${k.sub}</div>
+    </div>`).join('');
+
+  // ---- Zonal horizontal bar ----
+  document.getElementById('zonalCaption').textContent = d.top_zonal_name + ' concentra ' + fmtPct(d.top_zonal_pct) + ' del total ('+fmt(d.top_zonal_val)+' alumnos)';
+  document.getElementById('chartZonal').innerHTML = hbarListHTML(d.zonal_labels, d.zonal_values, {
+    total: d.total, thickness:10,
+    colorFn: i => i===0 ? '#F5A623' : `rgba(245,166,35,${(0.85 - i*0.045).toFixed(2)})`
+  });
+
+  // ---- Programa donut ----
+  document.getElementById('programaCenterVal').textContent = d.programa_labels.length;
+  document.getElementById('chartPrograma').innerHTML = donutSVG(
+    d.programa_labels.map((l,i)=>({ value: d.programa_values[i], color: PALETTE[i] }))
+  );
+  document.getElementById('programaLegend').innerHTML = d.programa_labels.map((l,i)=>`
+    <div class="legend-item"><div class="legend-left"><span class="legend-sw" style="background:${PALETTE[i]}"></span>${titleCase(l)}</div>
+    <div><span class="legend-val">${fmt(d.programa_values[i])}</span><span class="legend-pct">${(100*d.programa_values[i]/d.total).toFixed(1)}%</span></div></div>`).join('');
+
+  // ---- Carrera table ----
+  document.getElementById('carreraCaption').textContent = d.top_carrera_name + ' es la carrera con mayor demanda ('+fmtPct(d.top_carrera_pct)+')';
+  const maxCarrera = d.carrera_values[0];
+  document.getElementById('carreraTableBody').innerHTML = d.carrera_labels.map((l,i)=>`
+    <tr>
+      <td><span class="rank-badge ${i===0?'top':''}">${i+1}</span>${l}
+        <div class="bar-track"><div class="bar-fill" style="width:${(100*d.carrera_values[i]/maxCarrera).toFixed(1)}%"></div></div>
+      </td>
+      <td class="num">${fmt(d.carrera_values[i])}</td>
+      <td class="num">${(100*d.carrera_values[i]/d.total).toFixed(1)}%</td>
+    </tr>`).join('');
+
+  // ---- Campus bar ----
+  document.getElementById('campusCaption').textContent = d.top_campus_name + ' lidera con ' + fmt(d.top_campus_val) + ' alumnos, entre ' + d.n_campus + ' sedes';
+  document.getElementById('chartCampus').innerHTML = hbarListHTML(d.campus_labels, d.campus_values, {
+    total: d.total, thickness:9, gap:11,
+    colorFn: i => d.campus_labels[i]==='CAMPUS VIRTUAL' ? '#2FBFB0' : '#4C8DFF'
+  });
+
+  // ---- CIS gauge ----
+  const cisPct = d.cis_si_pct;
+  document.getElementById('gaugeVal').textContent = fmtPct(cisPct);
+  document.getElementById('chartGauge').innerHTML = gaugeSVG(cisPct);
+
+  // ---- CIS donut ----
+  document.getElementById('cisCenterVal').textContent = fmt(d.total);
+  document.getElementById('chartCIS').innerHTML = donutSVG([
+    { value: d.cis_no, color: '#2A3341' },
+    { value: d.cis_si, color: '#F5A623' },
+  ]);
+  document.getElementById('cisLegend').innerHTML = `
+    <div class="legend-item"><div class="legend-left"><span class="legend-sw" style="background:#F5A623"></span>SI matriculado</div>
+      <div><span class="legend-val">${fmt(d.cis_si)}</span><span class="legend-pct">${fmtPct(d.cis_si_pct)}</span></div></div>
+    <div class="legend-item"><div class="legend-left"><span class="legend-sw" style="background:#2A3341"></span>NO matriculado</div>
+      <div><span class="legend-val">${fmt(d.cis_no)}</span><span class="legend-pct">${fmtPct(d.cis_no_pct)}</span></div></div>`;
+
+  document.getElementById('cisInsights').innerHTML = [
+    `Solo <b>${fmtPct(d.cis_si_pct)}</b> de los ${fmt(d.total)} alumnos está matriculado en CIS: existe una brecha de adopción de <b>${fmt(d.cis_no)} alumnos</b> aún sin matricular.`,
+    `La zonal <b>${d.top_zonal_name}</b> concentra la mayor base de estudiantes y es prioritaria para campañas de activación de CIS.`,
+    `Con <b>${d.n_carrera} carreras</b> activas, el seguimiento por carrera permitiría focalizar la matrícula CIS donde hoy hay menor penetración.`
+  ].map((t,i)=>`<div class="insight-item"><div class="insight-num">${i+1}</div><div class="insight-txt">${t}</div></div>`).join('');
+
+  // ---- Sexo donut ----
+  document.getElementById('sexoCenterVal').textContent = fmt(d.total);
+  document.getElementById('chartSexo').innerHTML = donutSVG([
+    { value: d.sexo_m, color: '#4C8DFF' },
+    { value: d.sexo_f, color: '#E4637A' },
+  ]);
+  document.getElementById('sexoLegend').innerHTML = `
+    <div class="legend-item"><div class="legend-left"><span class="legend-sw" style="background:#4C8DFF"></span>Masculino</div>
+      <div><span class="legend-val">${fmt(d.sexo_m)}</span><span class="legend-pct">${fmtPct(d.sexo_m_pct)}</span></div></div>
+    <div class="legend-item"><div class="legend-left"><span class="legend-sw" style="background:#E4637A"></span>Femenino</div>
+      <div><span class="legend-val">${fmt(d.sexo_f)}</span><span class="legend-pct">${fmtPct(d.sexo_f_pct)}</span></div></div>`;
+
+  // ---- Edad bar ----
+  document.getElementById('edadCaption').textContent = fmtPct(d.jovenes_18_23_pct) + ' del público tiene entre 18 y 23 años';
+  document.getElementById('chartEdad').innerHTML = vbarChartHTML(d.edad_labels, d.edad_values, { total: d.total });
+  document.getElementById('edadProm').textContent = d.edad_prom.toLocaleString('es-PE',{minimumFractionDigits:1}) + ' años';
+  document.getElementById('edadMediana').textContent = d.edad_mediana + ' años';
+  document.getElementById('edadRango').textContent = d.edad_min + '–' + d.edad_max;
+
+  // ---- Main insights ----
+  const insights = [
+    `<b>${d.top_zonal_name}</b> concentra <b>${fmtPct(d.top_zonal_pct)}</b> del total de alumnos (${fmt(d.top_zonal_val)}), muy por encima de la segunda zonal — la tutoría centralizada allí tiene el mayor impacto potencial.`,
+    `El público es predominantemente joven: <b>${fmtPct(d.hasta23_pct)}</b> tiene 23 años o menos, y la mediana de edad es de <b>${d.edad_mediana} años</b>. Las estrategias de tutoría deben diseñarse para un perfil adolescente/joven adulto.`,
+    `Existe una fuerte concentración por género: <b>${fmtPct(d.sexo_m_pct)} son hombres</b>, reflejo de la naturaleza técnico-industrial de las carreras ofrecidas (mecánica, electricidad, mecatrónica).`,
+    `<b>${d.top_carrera_name}</b> es la carrera con mayor demanda (${fmtPct(d.top_carrera_pct)} del total), seguida de cerca por Electricidad Industrial y Mecatrónica Automotriz — las tres carreras técnico-automotrices concentran a una parte importante de la matrícula.`,
+    `La adopción de CIS es baja (<b>${fmtPct(d.cis_si_pct)}</b>): representa la oportunidad de mejora más clara y de mayor volumen (${fmt(d.cis_no)} alumnos) para las campañas de tutoría 2026.`,
+  ];
+  document.getElementById('mainInsights').innerHTML = insights.map((t,i)=>`<div class="insight-item"><div class="insight-num">${i+1}</div><div class="insight-txt">${t}</div></div>`).join('');
+
+  // ---- Extra stats: condicion pago + tipo alumno ----
+  const cpMax = Math.max(...d.condpago_values);
+  const taMax = Math.max(...d.tipoalu_values.slice(0,5));
+  document.getElementById('extraStats').innerHTML = `
+    <div style="font-size:12px;color:var(--text-mute);text-transform:uppercase;letter-spacing:.06em;font-weight:700;margin:14px 0 10px;">Condición de pago</div>
+    ${d.condpago_labels.map((l,i)=>`
+      <div style="margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;"><span style="color:var(--text-dim)">${l}</span><span style="font-weight:700">${fmt(d.condpago_values[i])} · ${(100*d.condpago_values[i]/d.total).toFixed(1)}%</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:${(100*d.condpago_values[i]/cpMax).toFixed(1)}%; background:linear-gradient(90deg, #4C8DFF, #2F5FBF)"></div></div>
+      </div>`).join('')}
+    <div style="font-size:12px;color:var(--text-mute);text-transform:uppercase;letter-spacing:.06em;font-weight:700;margin:18px 0 10px;">Situación académica (top 5)</div>
+    ${d.tipoalu_labels.slice(0,5).map((l,i)=>`
+      <div style="margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;"><span style="color:var(--text-dim)">${l}</span><span style="font-weight:700">${fmt(d.tipoalu_values[i])} · ${(100*d.tipoalu_values[i]/d.total).toFixed(1)}%</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:${(100*d.tipoalu_values[i]/taMax).toFixed(1)}%; background:linear-gradient(90deg, #2FBFB0, #1E8F84)"></div></div>
+      </div>`).join('')}
+  `;
+}
+
+function onPeriodoChange(v){ render(v); }
+
+// init periodo select
+(function initSelect(){
+  const sel = document.getElementById('periodoSelect');
+  Object.keys(DATA).filter(k=>k!=='ALL').sort().forEach(p=>{
+    const opt = document.createElement('option');
+    opt.value = p; opt.textContent = 'Periodo ' + p + ' (' + fmt(DATA[p].total) + ')';
+    sel.appendChild(opt);
+  });
+  render('ALL');
+})();
+
+</script>
+</body>
+</html>
